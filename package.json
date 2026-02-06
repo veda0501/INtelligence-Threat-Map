@@ -1,0 +1,26 @@
+{
+  "name": "global-threat-mapping",
+  "version": "1.0.0",
+  "description": "Real-time global threat mapping platform using OSINT",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": ["threat-intelligence", "osint", "cybersecurity", "threat-map"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.1",
+    "mongodb": "^6.3.0",
+    "socket.io": "^4.7.2",
+    "node-cron": "^3.0.3",
+    "validator": "^13.11.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Threat Map</title>
+    
+    <!-- Leaflet CSS for Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <h1>Global Threat Map</h1>
+            </div>
+            <div class="header-controls">
+                <div class="user-role">
+                    <label for="roleSelect">Role</label>
+                    <select id="roleSelect">
+                        <option value="public">Public View</option>
+                        <option value="student">Student/Intern</option>
+                        <option value="analyst">Analyst</option>
+                    </select>
+                </div>
+                <div class="live-status">
+                    <span class="status-indicator" id="liveStatus"></span>
+                    <span id="statusText">Connecting</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar Controls -->
+        <aside class="sidebar">
+            <div class="filter-section">
+                <h3>Filters</h3>
+                
+                <!-- Category Filters -->
+                <details class="filter-group" open>
+                    <summary>Threat Categories</summary>
+                    <label><input type="checkbox" class="category-filter" value="cyber" checked> Cyber</label>
+                    <label><input type="checkbox" class="category-filter" value="health" checked> Health</label>
+                    <label><input type="checkbox" class="category-filter" value="economic" checked> Economic</label>
+                    <label><input type="checkbox" class="category-filter" value="political" checked> Political</label>
+                    <label><input type="checkbox" class="category-filter" value="terrorism" checked> Terrorism</label>
+                    <label><input type="checkbox" class="category-filter" value="environmental" checked> Environmental</label>
+                    <label><input type="checkbox" class="category-filter" value="hybrid" checked> Hybrid</label>
+                </details>
+
+                <!-- Severity Filters -->
+                <details class="filter-group" open>
+                    <summary>Severity Levels</summary>
+                    <label><input type="checkbox" class="severity-filter" value="critical" checked> 
+                        <span class="severity-badge critical">Critical</span></label>
+                    <label><input type="checkbox" class="severity-filter" value="high" checked> 
+                        <span class="severity-badge high">High</span></label>
+                    <label><input type="checkbox" class="severity-filter" value="medium" checked> 
+                        <span class="severity-badge medium">Medium</span></label>
+                    <label><input type="checkbox" class="severity-filter" value="low" checked> 
+                        <span class="severity-badge low">Low</span></label>
+                </details>
+
+                <!-- Time Filter -->
+                <details class="filter-group" open>
+                    <summary>Time Range</summary>
+                    <select id="timeFilter">
+                        <option value="24h">Last 24 Hours</option>
+                        <option value="7d">Last 7 Days</option>
+                        <option value="30d">Last 30 Days</option>
+                        <option value="all">All Time</option>
+                    </select>
+                </details>
+
+                <!-- Status Filter -->
+                <details class="filter-group">
+                    <summary>Status</summary>
+                    <label><input type="checkbox" class="status-filter" value="emerging" checked> Emerging</label>
+                    <label><input type="checkbox" class="status-filter" value="ongoing" checked> Ongoing</label>
+                    <label><input type="checkbox" class="status-filter" value="resolved"> Resolved</label>
+                </details>
+
+                <!-- Search -->
+                <details class="filter-group">
+                    <summary>Search</summary>
+                    <input type="text" id="searchInput" placeholder="e.g., TM-2026-001">
+                    <button id="searchBtn" class="btn-search">Search</button>
+                </details>
+
+                <button id="resetFilters" class="btn-reset">Reset All Filters</button>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-section">
+                <h3>Statistics</h3>
+                <div class="stat-item">
+                    <span class="stat-label">Active Threats:</span>
+                    <span class="stat-value" id="activeThreatCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Last Updated:</span>
+                    <span class="stat-value" id="lastUpdate">--</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Data Sources:</span>
+                    <span class="stat-value" id="sourceCount">0</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Map Container -->
+        <main class="map-wrapper">
+            <div id="map"></div>
+            <div class="map-legend">
+                <div class="legend-section">
+                    <h4>Severity</h4>
+                    <div class="legend-item">
+                        <div class="legend-marker critical"></div>
+                        <span>Critical</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-marker high"></div>
+                        <span>High</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-marker medium"></div>
+                        <span>Medium</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-marker low"></div>
+                        <span>Low</span>
+                    </div>
+                </div>
+                <div class="legend-divider"></div>
+                <div class="legend-section">
+                    <h4>Category</h4>
+                    <div class="legend-item">
+                        <span class="legend-icon">🛡️</span>
+                        <span>Cyber</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">⚕️</span>
+                        <span>Health</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">📊</span>
+                        <span>Economic</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">🏛️</span>
+                        <span>Political</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">⚠️</span>
+                        <span>Terrorism</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">🌿</span>
+                        <span>Environmental</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon">🔗</span>
+                        <span>Hybrid</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Threat Feed Panel -->
+        <aside class="threat-feed">
+            <h3>Latest Threats</h3>
+            <div id="threatFeedContainer">
+                <p class="loading">Loading threats...</p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Threat Detail Modal -->
+    <div id="threatModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalBody">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
