@@ -43,7 +43,7 @@ const CATEGORY_ICONS = {
   health:        '🏥',  // or 'fa-virus'
   economic:      '📊',  // or 'fa-chart-line'
   political:     '🏛️',  // or 'fa-landmark'
-  terrorism:     '⚠️',  // or 'fa-exclamation-triangle'
+  war:           '✈️',  // or 'fa-jet-fighter'
   environmental: '🌪️',  // or 'fa-wind'
   hybrid:        '🔀'   // or 'fa-random'
 };
@@ -114,11 +114,7 @@ function filterThreatsForMap(threats, filters) {
       return false;
     }
     
-    // Status filter
-    if (filters.statuses?.length && 
-        !filters.statuses.includes(threat.status)) {
-      return false;
-    }
+    // No status filter in current UI version
     
     // Time range (last 24 hours example)
     if (filters.timeRange === 'last24h') {

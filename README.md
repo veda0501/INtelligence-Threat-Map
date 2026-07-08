@@ -9,11 +9,10 @@ A real-time web-based platform that collects, verifies, categorizes, and visuali
 - **Real-time OSINT Data Collection**: Automatically ingests live data from trusted public sources
 - **Interactive Global Map**: Visualize threats with severity-based color coding and category icons
 - **Threat Intelligence Processing**: Validates, categorizes, and assigns confidence scores to threats
-- **Multi-domain Tracking**: Monitors Cyber, Health, Economic, Political, Terrorism, Environmental, and Hybrid threats
+- **Multi-domain Tracking**: Monitors Cyber, Health, Economic, Political, War, Environmental, and Hybrid threats
 - **Ethical Constraints**: Enforces no personal data, no prediction, and evidence-based attribution
-- **Role-based Access**: Supports Analyst, Student/Intern, and Public user roles
 - **Live Updates**: WebSocket-based real-time threat notifications
-- **Advanced Filtering**: Filter by category, severity, time range, and status
+- **Advanced Filtering**: Filter by category and severity
 - **Threat Relationships**: Identifies and displays cross-domain threat connections
 
 ## 🚀 Getting Started
@@ -126,6 +125,22 @@ const yourData = await this.collectYourSource();
 allEvents.push(...yourData);
 ```
 
+### RSS/XML Feed Configuration
+
+The collector now reads RSS/XML sources directly from environment variables:
+
+- Any variable ending in `_RSS_URL` or `_XML_URL` (for example `WHO_DON_URL`, `BBC_WORLD_RSS_URL`)
+- Optional comma/newline-separated lists in `RSS_FEED_URLS` and `XML_FEED_URLS`
+
+Example:
+
+```env
+RSS_FEED_URLS=https://example.com/security.rss,https://example.com/world.xml
+XML_FEED_URLS=https://example.org/feed.xml
+```
+
+Feed entries are normalized into threat events and appear through the same `/api/threats` endpoint and website map/feed UI.
+
 ### Threat Data Structure
 
 Every threat must contain:
@@ -140,7 +155,7 @@ Every threat must contain:
         country: "Country Name",
         coordinates: [latitude, longitude]
     },
-    category: "cyber|health|economic|political|terrorism|environmental|hybrid",
+    category: "cyber|health|economic|political|war|environmental|hybrid",
     severity: "critical|high|medium|low",
     status: "emerging|ongoing|resolved",
     impactedSectors: ["Healthcare", "Technology"],
@@ -213,13 +228,8 @@ GET /api/health
 - **Pan**: Click and drag
 - **Zoom**: Mouse wheel or zoom controls
 - **Marker Click**: View threat details in popup
-- **Filter Panel**: Left sidebar for category, severity, time, and status filters
+- **Filter Panel**: Left sidebar for category and severity filters
 - **Threat Feed**: Right panel shows latest threats in real-time
-
-### User Roles
-- **Public**: High-level view, limited details
-- **Student/Intern**: Learning-focused with full threat details
-- **Analyst**: Full access including validation and linking capabilities
 
 ## 📊 Data Collection Schedule
 

@@ -44,9 +44,9 @@ Navigate to: **http://localhost:3000**
 
 ### Initial View
 - **Interactive Map**: Shows global threats with color-coded markers
-- **Left Panel**: Filters for categories, severity, time range
+- **Left Panel**: Filters for categories and severity
 - **Right Panel**: Live threat feed with latest events
-- **Top Bar**: User role selector and connection status
+- **Top Bar**: Connection status
 
 ### Basic Operations
 
@@ -59,8 +59,6 @@ Navigate to: **http://localhost:3000**
 Left sidebar:
 - ✅ Check/uncheck categories (Cyber, Health, Economic, etc.)
 - ✅ Select severity levels
-- ✅ Choose time range (Last 24h, 7 days, 30 days)
-- ✅ Filter by status (Emerging, Ongoing, Resolved)
 
 #### 3. Search for Specific Threat
 - Enter threat ID (e.g., TM-2026-000001) or keywords
@@ -79,12 +77,6 @@ Left sidebar:
   - Confidence level
   - Related threats
 
-#### 5. Change User Role
-Top-right dropdown:
-- **Public**: High-level overview
-- **Student/Intern**: Full learning access
-- **Analyst**: Complete access with validation tools
-
 ---
 
 ## 📊 Understanding the Data
@@ -94,7 +86,7 @@ Top-right dropdown:
 - 🏥 **Health**: Disease outbreaks, pandemics
 - 📊 **Economic**: Market issues, supply chain disruptions
 - 🏛️ **Political**: Elections, diplomatic tensions
-- ⚠️ **Terrorism**: Terror threats and attacks
+- ✈️ **War**: Military conflicts and state-sponsored attacks
 - 🌪️ **Environmental**: Natural disasters
 - 🔀 **Hybrid**: Multi-domain events
 

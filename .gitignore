@@ -1,10 +1,51 @@
+# Dependencies
 node_modules/
+
+# Environment & Secrets
 .env
-*.log
+.env.local
+.env.*.local
+
+# Database
+threats.db-journal
+threats.db-wal
+
+# OS files
 .DS_Store
-dist/
-build/
+Thumbs.db
+desktop.ini
+
+# IDE / Editor
 .vscode/
+.idea/
 *.swp
 *.swo
-package-lock.json
+*~
+
+# Logs
+*.log
+npm-debug.log*
+
+# Vendored CDN libraries (use npm install instead)
+leaflet.min.js
+leaflet.min.css
+leaflet-heat.js
+socket.io.min.js
+
+# Large data files
+*.csv
+threats.json
+custom_threats.json
+
+# Binary documents
+threat-docs/
+
+# Build artifacts
+dist/
+build/
+
+# Test / temp files
+batch-ingest.js
+clean-database.js
+threat-docs-urls.json
+ingestion-results.json

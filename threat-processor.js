@@ -20,15 +20,15 @@ class ThreatProcessor {
     generateThreatId() {
         const now = new Date();
         const year = now.getFullYear();
-        
+
         if (this.threatIdCounter.year !== year) {
             this.threatIdCounter.year = year;
             this.threatIdCounter.counter = 1;
         }
-        
+
         const id = `TM-${year}-${String(this.threatIdCounter.counter).padStart(6, '0')}`;
         this.threatIdCounter.counter++;
-        
+
         return id;
     }
 
@@ -46,7 +46,7 @@ class ThreatProcessor {
 
             // Step 3: Calculate confidence score
             const confidence = this.calculateConfidence(sanitized);
-            
+
             if (confidence < 50) {
                 console.log('  ✗ Threat rejected: Low confidence score');
                 return null;
@@ -145,7 +145,7 @@ class ThreatProcessor {
                 url: source.url,
                 reliability: source.reliability || 'medium'
             })),
-            category: event.category,
+            category: this.normalizeCategory(event.category),
             severity: event.severity,
             indicators: event.indicators || [],
             impactedSectors: event.impactedSectors || [],
@@ -153,45 +153,53 @@ class ThreatProcessor {
         };
     }
 
-    // Calculate confidence score
+    normalizeCategory(value) {
+        if (!value) return null;
+        const normalized = String(value).toLowerCase().trim();
+        if (normalized === 'geopolitical') return 'political';
+        const aliases = { 'war': 'war', 'conflict': 'war', 'military': 'war', 'terrorism': 'war', 'counterterrorism': 'war' };
+        if (aliases[normalized]) return aliases[normalized];
+        const allowed = new Set(['cyber', 'health', 'economic', 'political', 'war', 'environmental', 'hybrid']);
+        return allowed.has(normalized) ? normalized : 'political';
+    }
+
+    // Calculate confidence score (0-100) based on source quality, content, and recency
     calculateConfidence(event) {
         let score = 0;
 
-        // Source reliability (40 points)
-        const reliabilityScores = {
-            'high': 40,
-            'medium': 25,
-            'low': 10
-        };
-        
+        // 1. Source reliability (30 points max)
+        const reliabilityScores = { 'high': 30, 'medium': 18, 'low': 8 };
         const sourceScore = event.sources.reduce((acc, source) => {
-            return acc + (reliabilityScores[source.reliability] || 10);
+            return acc + (reliabilityScores[source.reliability] || 8);
         }, 0) / event.sources.length;
         score += sourceScore;
 
-        // Multiple sources (20 points)
-        if (event.sources.length >= 3) score += 20;
-        else if (event.sources.length === 2) score += 10;
-        else score += 5;
+        // 2. Content quality (30 points max)
+        const descLen = (event.description || '').length;
+        if (descLen > 500) score += 30;
+        else if (descLen > 300) score += 25;
+        else if (descLen > 150) score += 18;
+        else if (descLen > 80) score += 10;
+        else if (descLen > 40) score += 5;
 
-        // Indicators present (20 points)
+        // 3. Technical specificity (20 points max)
         if (event.indicators && event.indicators.length > 0) {
-            score += Math.min(event.indicators.length * 5, 20);
+            score += Math.min(event.indicators.length * 4, 20);
         }
 
-        // Recent event (10 points)
+        // 4. Recency (15 points max)
         if (event.eventTime) {
-            const eventDate = new Date(event.eventTime);
-            const now = new Date();
-            const hoursSince = (now - eventDate) / (1000 * 60 * 60);
-            
-            if (hoursSince < 24) score += 10;
-            else if (hoursSince < 72) score += 5;
+            const hoursSince = (Date.now() - new Date(event.eventTime).getTime()) / (1000 * 60 * 60);
+            if (hoursSince < 24) score += 15;
+            else if (hoursSince < 72) score += 10;
+            else if (hoursSince < 168) score += 5;
         }
 
-        // Description detail (10 points)
-        if (event.description.length > 100) score += 10;
-        else if (event.description.length > 50) score += 5;
+        // 5. Location specificity (5 points)
+        if (event.location && event.location.coordinates &&
+            !(event.location.coordinates[0] === 20 && event.location.coordinates[1] === 0)) {
+            score += 5;
+        }
 
         return Math.min(Math.round(score), 100);
     }
@@ -219,7 +227,7 @@ class ThreatProcessor {
         // No panic-inducing language without evidence
         const panicWords = ['imminent attack', 'massive casualties expected', 'doomsday'];
         const hasEvidence = event.indicators && event.indicators.length > 2;
-        
+
         for (const word of panicWords) {
             if (combined.includes(word) && !hasEvidence) {
                 return false;
@@ -229,7 +237,7 @@ class ThreatProcessor {
         // No attribution without verified evidence
         const attributionWords = ['carried out by', 'orchestrated by', 'perpetrated by'];
         const hasHighReliability = event.sources.some(s => s.reliability === 'high');
-        
+
         for (const word of attributionWords) {
             if (combined.includes(word) && !hasHighReliability) {
                 return false;
@@ -239,37 +247,34 @@ class ThreatProcessor {
         return true;
     }
 
-    // Assign primary category
+    // Assign primary category (weighted: title gets 3x weight)
     assignCategory(event) {
-        if (event.category) {
-            return event.category;
-        }
+        const normalizedCategory = this.normalizeCategory(event.category);
+        if (normalizedCategory) return normalizedCategory;
 
         const title = event.title.toLowerCase();
         const description = event.description.toLowerCase();
-        const combined = title + ' ' + description;
+        // Title keywords count 3x more than description keywords
+        const combinedWeighted = (title + ' ' + title + ' ' + title + ' ' + description);
 
-        // Category keywords
         const categoryKeywords = {
-            cyber: ['ransomware', 'malware', 'hack', 'cyber attack', 'data breach', 'ddos', 'vulnerability', 'exploit', 'phishing'],
-            health: ['disease', 'outbreak', 'pandemic', 'epidemic', 'virus', 'infection', 'health crisis', 'contamination'],
-            economic: ['market crash', 'economic crisis', 'inflation', 'recession', 'supply chain', 'oil price', 'financial'],
-            political: ['election', 'coup', 'sanctions', 'diplomatic', 'protest', 'political crisis', 'government'],
-            terrorism: ['terrorist attack', 'bombing', 'hostage', 'extremist', 'terror threat'],
-            environmental: ['earthquake', 'tsunami', 'hurricane', 'flood', 'wildfire', 'volcano', 'disaster', 'storm']
+            cyber: ['ransomware', 'malware', 'hack', 'cyber attack', 'data breach', 'ddos', 'vulnerability', 'exploit', 'phishing', 'zero-day', 'backdoor', 'botnet', 'credential', 'encryption', 'network intrusion'],
+            health: ['disease', 'outbreak', 'pandemic', 'epidemic', 'virus', 'infection', 'health crisis', 'contamination', 'who', 'cdc', 'pathogen', 'hospital', 'death toll', 'casualties'],
+            economic: ['market crash', 'economic crisis', 'inflation', 'recession', 'supply chain', 'oil price', 'financial', 'trade war', 'tariff', 'sanctions', 'stock market', 'currency', 'debt'],
+            political: ['election', 'coup', 'diplomatic', 'protest', 'political crisis', 'government', 'parliament', 'legislation', 'impeach', 'embassy', 'treaty', 'summit'],
+            war: ['military', 'airstrike', 'bombing', 'missile', 'troops', 'invasion', 'ceasefire', 'frontline', 'artillery', 'drone strike', 'combat', 'battalion', 'offensive', 'nato', 'defense system', 'fighter jet', 'warship', 'naval', 'occupied', 'territory'],
+            environmental: ['earthquake', 'tsunami', 'hurricane', 'flood', 'wildfire', 'volcano', 'disaster', 'storm', 'typhoon', 'cyclone', 'drought', 'heatwave', 'evacuation', 'relief']
         };
 
         let maxScore = 0;
-        let selectedCategory = 'hybrid';
+        let selectedCategory = 'political';
 
         for (const [category, keywords] of Object.entries(categoryKeywords)) {
             let score = 0;
             for (const keyword of keywords) {
-                if (combined.includes(keyword)) {
-                    score++;
-                }
+                const count = (combinedWeighted.match(new RegExp(keyword, 'g')) || []).length;
+                score += count;
             }
-            
             if (score > maxScore) {
                 maxScore = score;
                 selectedCategory = category;
@@ -279,41 +284,47 @@ class ThreatProcessor {
         return selectedCategory;
     }
 
-    // Assign severity level
+    // Assign severity level (impact-aware: death tolls, scale, disruption)
     assignSeverity(event, category) {
-        if (event.severity) {
-            return event.severity;
-        }
+        if (event.severity) return event.severity;
 
         let score = 0;
+        const title = (event.title || '').toLowerCase();
+        const desc = (event.description || '').toLowerCase();
+        const combined = title + ' ' + desc;
 
-        // Impact indicators
-        const criticalWords = ['critical', 'severe', 'massive', 'widespread', 'major'];
-        const highWords = ['significant', 'substantial', 'serious', 'considerable'];
-        const combined = (event.title + ' ' + event.description).toLowerCase();
+        // Direct title keywords get +3 (if it's in the title, it's more severe)
+        const titleCritical = ['killed', 'dead', 'death', 'attack', 'invasion', 'airstrike', 'missile', 'bomb', 'earthquake', 'tsunami', 'flood', 'pandemic', 'outbreak', 'ransomware', 'breach', 'exploit', 'collapse', 'emergency', 'catastroph'];
+        titleCritical.forEach(w => { if (title.includes(w)) score += 3; });
 
-        criticalWords.forEach(word => {
-            if (combined.includes(word)) score += 3;
-        });
+        // Critical indicators (score +2 each)
+        const criticalWords = ['critical', 'severe', 'massive', 'widespread', 'catastrophic', 'devastating', 'major', 'emergency', 'collapse', 'destroy', 'shut down', 'disrupted', 'casualt', 'fatal', 'lethal'];
+        criticalWords.forEach(w => { if (combined.includes(w)) score += 2; });
 
-        highWords.forEach(word => {
-            if (combined.includes(word)) score += 2;
-        });
+        // High indicators (score +1 each)
+        const highWords = ['significant', 'serious', 'urgent', 'escalat', 'toll', 'injured', 'displaced', 'evacuat', 'damage', 'declared', 'emergency', 'shutdown', 'compromised', 'exposed', 'leaked', 'stolen', 'hijack', 'hack', 'intrusion', 'targeted'];
+        highWords.forEach(w => { if (combined.includes(w)) score += 1; });
+
+        // Medium indicators (score +1 each)
+        const mediumWords = ['warning', 'advisory', 'alert', 'concern', 'threat', 'risk', 'incident', 'investigation', 'arrest', 'suspect', 'probe', 'sanction'];
+        mediumWords.forEach(w => { if (combined.includes(w)) score += 1; });
+
+        // Scale multipliers
+        if (combined.includes('thousands') || combined.includes('millions')) score += 3;
+        else if (combined.includes('hundreds')) score += 1;
+
+        // Category-specific boosts
+        if (category === 'cyber' && (combined.includes('ransomware') || combined.includes('zero-day') || combined.includes('data breach'))) score += 2;
+        if (category === 'health' && (combined.includes('pandemic') || combined.includes('outbreak') || combined.includes('epidemic'))) score += 2;
+        if (category === 'war' && (combined.includes('invasion') || combined.includes('airstrike') || combined.includes('missile') || combined.includes('troops') || combined.includes('combat'))) score += 2;
+        if (category === 'environmental' && (combined.includes('earthquake') || combined.includes('tsunami') || combined.includes('hurricane') || combined.includes('typhoon'))) score += 2;
 
         // Multiple sectors impacted
-        if (event.impactedSectors && event.impactedSectors.length > 3) {
-            score += 2;
-        }
+        if (event.impactedSectors && event.impactedSectors.length > 3) score += 1;
 
-        // Category-specific severity
-        if (category === 'cyber' && combined.includes('ransomware')) score += 2;
-        if (category === 'health' && combined.includes('pandemic')) score += 3;
-        if (category === 'terrorism') score += 3;
-
-        // Determine severity
-        if (score >= 7) return 'critical';
-        if (score >= 4) return 'high';
-        if (score >= 2) return 'medium';
+        if (score >= 6) return 'critical';
+        if (score >= 3) return 'high';
+        if (score >= 1) return 'medium';
         return 'low';
     }
 
@@ -354,8 +365,9 @@ class ThreatProcessor {
             health: ['Healthcare', 'Public Safety'],
             economic: ['Finance', 'Government'],
             political: ['Government'],
-            terrorism: ['Public Safety', 'Government'],
-            environmental: ['Infrastructure', 'Public Safety']
+            war: ['Government', 'Public Safety', 'Infrastructure'],
+            environmental: ['Infrastructure', 'Public Safety'],
+            hybrid: ['Government', 'Infrastructure', 'Technology']
         };
 
         if (sectors.size === 0) {
@@ -365,45 +377,50 @@ class ThreatProcessor {
         return Array.from(sectors);
     }
 
-    // Extract indicators
+    // Extract indicators (CVEs, IPs, hashes, actors, malware, TTPs)
     extractIndicators(event) {
-        if (event.indicators && event.indicators.length > 0) {
-            return event.indicators;
-        }
+        if (event.indicators && event.indicators.length > 0) return event.indicators;
 
         const indicators = new Set();
         const combined = (event.title + ' ' + event.description).toLowerCase();
 
-        // Common threat indicators
-        const indicatorPatterns = [
-            /cve-\d{4}-\d+/gi,  // CVE IDs
-            /\b[a-f0-9]{32,64}\b/gi,  // Hashes
-            /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g  // IP addresses (simplified)
+        // Technical indicators
+        const techPatterns = [
+            [/cve-\d{4}-\d+/gi, 'cve'],
+            [/\b[a-f0-9]{32,64}\b/gi, 'hash'],
+            [/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g, 'ip']
         ];
-
-        for (const pattern of indicatorPatterns) {
+        for (const [pattern] of techPatterns) {
             const matches = combined.match(pattern);
-            if (matches) {
-                matches.forEach(match => indicators.add(match));
-            }
+            if (matches) matches.forEach(m => indicators.add(m));
         }
 
-        // Extract key terms
-        const keyTerms = combined.match(/\b[a-z]{4,}\b/g) || [];
-        const importantTerms = keyTerms.filter(term => 
-            term.length > 5 && 
-            !['the', 'and', 'for', 'with', 'from', 'that', 'this', 'have', 'been'].includes(term)
-        );
+        // Known threat actor groups
+        const actors = ['apt28', 'apt29', 'apt41', 'lazarus', 'cozy bear', 'fancy bear', 'sandworm', 'turla', ' equation group', 'darkside', 'revil', 'conti', 'lockbit', 'blackcat', 'cl0p', 'phantom', 'silk typhoon', 'volt typhoon'];
+        actors.forEach(a => { if (combined.includes(a)) indicators.add('actor:' + a); });
 
-        importantTerms.slice(0, 5).forEach(term => indicators.add(term));
+        // Malware families
+        const malware = ['cobalt strike', 'mimikatz', 'metasploit', 'emotet', 'trickbot', 'ryuk', 'wannacry', 'notpetya', 'solarwinds', 'log4j', 'exchange', 'barracuda', 'citrix', 'fortinet', 'palo alto', 'cisco'];
+        malware.forEach(m => { if (combined.includes(m)) indicators.add('malware:' + m); });
 
-        return Array.from(indicators).slice(0, 10);
+        // MITRE ATT&CK TTPs
+        const ttps = ['phishing', 'spearphishing', 'watering hole', 'supply chain', 'zero-day', 'lateral movement', 'privilege escalation', 'data exfiltration', 'credential dumping', 'ransomware', 'ddos', 'brute force', 'sql injection'];
+        ttps.forEach(t => { if (combined.includes(t)) indicators.add('ttp:' + t); });
+
+        // Key terms as fallback
+        if (indicators.size === 0) {
+            const keyTerms = combined.match(/\b[a-z]{5,}\b/g) || [];
+            const stopwords = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'have', 'been', 'were', 'will', 'would', 'could', 'should', 'their', 'about', 'which', 'when', 'what', 'more', 'than', 'into', 'also', 'after', 'other', 'some', 'only', 'being', 'most', 'over', 'such']);
+            keyTerms.filter(t => !stopwords.has(t)).slice(0, 5).forEach(t => indicators.add(t));
+        }
+
+        return Array.from(indicators).slice(0, 12);
     }
 
     // Update threat status (for ongoing monitoring)
     updateThreatStatus(threat, newStatus) {
         const validStatuses = ['emerging', 'ongoing', 'resolved'];
-        
+
         if (!validStatuses.includes(newStatus)) {
             return threat;
         }
@@ -417,11 +434,11 @@ class ThreatProcessor {
     // Link related threats
     linkRelatedThreats(threat1, threat2) {
         // Simple relationship detection
-        const hasCommonSector = threat1.impactedSectors.some(s => 
+        const hasCommonSector = threat1.impactedSectors.some(s =>
             threat2.impactedSectors.includes(s)
         );
 
-        const hasCommonIndicator = threat1.indicators.some(i => 
+        const hasCommonIndicator = threat1.indicators.some(i =>
             threat2.indicators.includes(i)
         );
 

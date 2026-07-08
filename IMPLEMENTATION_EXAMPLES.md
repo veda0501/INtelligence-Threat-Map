@@ -205,7 +205,6 @@ function applyFilters() {
   // Get filter values
   const selectedCategories = getCheckedValues('category-filter');
   const selectedSeverities = getCheckedValues('severity-filter');
-  const selectedStatuses = getCheckedValues('status-filter');
   const timeRange = document.getElementById('time-range').value;
   const searchQuery = document.getElementById('search-input').value.toLowerCase();
   
@@ -220,12 +219,6 @@ function applyFilters() {
     // Severity filter
     if (selectedSeverities.length > 0 && 
         !selectedSeverities.includes(threat.severity)) {
-      return false;
-    }
-    
-    // Status filter
-    if (selectedStatuses.length > 0 && 
-        !selectedStatuses.includes(threat.status)) {
       return false;
     }
     
@@ -715,7 +708,7 @@ These implementation examples demonstrate:
 1. **Creating and processing threats** with proper data structure
 2. **Map rendering** with color-coded, animated markers
 3. **Marker clustering** for performance with many threats
-4. **Filtering system** for category, severity, time, and search
+4. **Filtering system** for category, severity, timeline, and search
 5. **Real-time updates** via WebSocket with animations
 6. **Performance optimization** with viewport-based loading
 7. **Relationship visualization** between connected threats

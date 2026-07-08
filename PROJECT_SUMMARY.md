@@ -11,10 +11,9 @@ I've developed a complete, production-ready **Global Threat Mapping Platform** b
 ### 1. **Frontend (User Interface)** ✅
 - **index.html** - Complete web interface with:
   - Interactive global map using Leaflet.js
-  - Filter sidebar (categories, severity, time, status)
+  - Filter sidebar (categories, severity)
   - Live threat feed panel
   - Detailed threat modal with full information
-  - User role selector (Public, Student, Analyst)
   - Real-time connection status indicator
   - Responsive design for mobile/tablet/desktop
 
@@ -32,7 +31,6 @@ I've developed a complete, production-ready **Global Threat Mapping Platform** b
   - Filter and search functionality
   - Threat detail modal system
   - Statistics updates
-  - Role-based view management
 
 ### 2. **Backend (Server & API)** ✅
 - **server.js** - Express server with:
@@ -148,16 +146,10 @@ I've developed a complete, production-ready **Global Threat Mapping Platform** b
 - Confidence level
 - Status (emerging/ongoing/resolved)
 
-#### ✅ User Roles
-- **Public**: Overview access
-- **Student/Intern**: Full learning access
-- **Analyst**: Complete access
-
 #### ✅ Filtering & Search
-- By category (Cyber, Health, Economic, Political, Terrorism, Environmental, Hybrid)
+- By category (Cyber, Health, Economic, Political, War, Environmental, Hybrid)
 - By severity (Critical, High, Medium, Low)
-- By time range (24h, 7d, 30d, all)
-- By status (Emerging, Ongoing, Resolved)
+- By time range (Past, Present, Future)
 - Search by ID or keyword
 
 #### ✅ Threat Relationships
@@ -220,8 +212,7 @@ OSINT Sources → osint-collector.js → threat-processor.js →
 1. ✅ View demo threats on the map (mock data)
 2. ✅ Test all filters and search
 3. ✅ Click threats to see detailed information
-4. ✅ Switch between user roles
-5. ✅ Watch real-time updates
+4. ✅ Watch real-time updates
 
 ### Next Steps
 1. Add your OSINT API keys to `.env`

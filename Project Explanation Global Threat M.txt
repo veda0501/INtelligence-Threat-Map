@@ -11,7 +11,7 @@ The website must:
 
 Continuously ingest live data from trusted public sources
 
-Convert raw information into structured “threat entries”
+Convert raw information into structured threat entries
 
 Display these threats on an interactive world map
 
@@ -51,7 +51,7 @@ Government advisories
 
 International organization alerts
 
-Reputed news sources
+Reputable news sources
 
 Disaster alert systems
 
@@ -79,13 +79,13 @@ Attach source information and reliability level
 
 Assign a confidence score
 
-If any of these are missing → do not display the threat
+If any are missing, do not display the threat.
 
 6. Threat Data Fields (Mandatory)
 
 Every threat entry must contain:
 
-Threat ID ( website should give the ID which can help to search for the threat easily)
+Threat ID (system-generated, searchable)
 
 Title and short factual description
 
@@ -115,7 +115,7 @@ The map must:
 
 Plot threats using approximate coordinates
 
-Use icons for threat categories
+Use simple markers per category; icons only if necessary
 
 Use colors for severity
 
@@ -137,9 +137,9 @@ Related threats (if any)
 
 The system must support observed cross-domain links, such as:
 
-Cyber incident → Healthcare disruption
+Cyber incident -> Healthcare disruption
 
-Terrorist attack → Supply chain delay
+Terrorist attack -> Supply chain delay
 
 Rules:
 
@@ -165,15 +165,7 @@ Users filter by region, time, category, or sector
 
 Users explore historical threats and relationships
 
-10. User Roles
-
-Analyst: Full access, validation, linking
-
-Student/Intern: Read-only, learning-focused
-
-Public (optional): High-level view only
-
-11. Ethical & Legal Constraints
+10. Ethical & Legal Constraints
 
 The system must enforce:
 
@@ -187,7 +179,7 @@ No panic-inducing language
 
 OSINT-only data usage
 
-If ethical rules are violated → block the threat from appearing
+If ethical rules are violated, block the threat from appearing.
 
 12. What the Website Is NOT
 
@@ -287,7 +279,7 @@ Rule: One primary category per event (no early escalation).
 │  • Analyst-Approved Escalation            │
 └───────────────────────────────────────────┘
 
-This layer creates links like: Cyber → Economy → Health → Political
+This layer creates links like: Cyber -> Economy -> Health -> Political
 
 
 ---
@@ -316,83 +308,84 @@ Acts as the memory of the system.
 │ • Timelines  │  │ • Scenarios  │  │ • Heatmaps     │
 └──────────────┘  └──────────────┘  └────────────────┘
 
-All views use the same backend data with role-based access.
+All views use the same backend data.
 
 
 ---
 
-8. Governance, Ethics & Access Control (Side Layer – Always Active)
+8. Governance, Ethics & Access Control (Side Layer - Always Active)
 
-• No personal data ingestion • No prediction or speculation • No attribution without evidence • Role-based access control • Full audit logs
+No personal data ingestion; no prediction or speculation; no attribution without evidence; full audit logs
 
 
 ---
 
 9. End-to-End Flow Summary
 
-Real-World Event → Ingestion → Validation → Classification → Correlation → Storage → Visualization
+Real-World Event -> Ingestion -> Validation -> Classification -> Correlation -> Storage -> Visualization
 
 This layout ensures accuracy, ethical analysis, and real-world usability.
 
-Task Report: Data structure outline for the map
-To support effective visualization, filtering, and analysis in a map-based threat intelligence platform, threat data must be structured in a way that serves both backend storage and frontend rendering requirements. The structure is designed to enable accurate geographic plotting, meaningful clustering, heatmap generation, and threat correlation, while remaining scalable for future analytical extensions.
-Each threat displayed on the map is represented as a single logical object composed of six key data blocks:
+14. Data Structure for the Map
+To support visualization, filtering, and analysis, threat data must serve both backend storage and frontend rendering needs. The structure enables accurate geographic plotting, meaningful clustering, heatmap generation, and correlation while remaining scalable for future analytical extensions.
+
+Each threat displayed on the map is represented as a single logical object composed of six data blocks:
 1. Core Threat Data
 2. Location
 3. Classification
 4. Relationships
 5. Temporal and Intensity Data
 6. Map Rendering Properties
-This structure ensures that a single threat object contains all information necessary for both analytical processing and frontend visualization.
-Core Threat Data
-The Core Threat Data block captures the fundamental identity and status of a threat.
-Purpose:
-• Provides context and priority for the threat
-• Supports sorting, severity-based visualization, and detailed threat views
-Key Fields:
-Threat identifier, title and description, threat type and severity, confidence score, status (emerging, ongoing, resolved), first observed, sources
-Location
-The Location block defines the geographical attributes required for map placement.
-Purpose:
-• Enables precise marker placement on the map
-• Supports geographic filtering and regional analysis
-Key Fields:
-Latitude and longitude, country and region
-Classification
-The Classification block categorizes the threat based on its characteristics and impact.
-Purpose:
-• Enables dynamic filtering and grouping
-• Supports legend generation and cluster labeling
-Key Fields:
-Threat category (e.g., cyber, health, economic), attack vectors, targeted sectors, suspected actor type
-Relationships
-The Relationships block captures logical connections between threats.
-Purpose:
-• Enables campaign tracking and threat correlation
-• Supports navigation between related incidents
-Key Fields:
-Campaign identifier, list of related threat identifiers
-Temporal and Intensity Data
-The Temporal and Intensity Data block supports time-based visualization and activity analysis.
-Purpose:
-• Enables heatmap weighting
-• Supports timeline-based filtering and trend identification
-Key Fields:
-Event count, activity duration window, most recent activity timestamp
-Map Rendering Properties
-The Map Rendering Properties block contains frontend-specific metadata used to optimize visualization.
-Purpose:
-• Reduces frontend computation
-• Ensures consistent rendering behavior across map components
-Key Fields:
-Marker color and icon, cluster grouping label, heatmap visibility flag, minimum zoom level for marker visibility
-Threat Object
-├── Core Threat Data
-├── Location
-├── Classification
-├── Relationships
-├── Temporal and Intensity Data
-└── Map Rendering Properties
-This design is for an initial platform release while remaining extensible for future enhancements such as advanced correlation and reporting.
 
+Threat Object
+- Core Threat Data
+- Location
+- Classification
+- Relationships
+- Temporal and Intensity Data
+- Map Rendering Properties
+
+Core Threat Data
+Purpose:
+- Provides context and priority for the threat
+- Supports sorting, severity-based visualization, and detailed threat views
+Key fields:
+Threat identifier, title and description, threat type and severity, confidence score, status (emerging, ongoing, resolved), first observed, sources
+
+Location
+Purpose:
+- Enables precise marker placement on the map
+- Supports geographic filtering and regional analysis
+Key fields:
+Latitude and longitude, country and region
+
+Classification
+Purpose:
+- Enables dynamic filtering and grouping
+- Supports legend generation and cluster labeling
+Key fields:
+Threat category (e.g., cyber, health, economic), attack vectors, targeted sectors, suspected actor type
+
+Relationships
+Purpose:
+- Enables campaign tracking and threat correlation
+- Supports navigation between related incidents
+Key fields:
+Campaign identifier, list of related threat identifiers
+
+Temporal and Intensity Data
+Purpose:
+- Enables heatmap weighting
+- Supports timeline-based filtering and trend identification
+Key fields:
+Event count, activity duration window, most recent activity timestamp
+
+Map Rendering Properties
+Purpose:
+- Reduces frontend computation
+- Ensures consistent rendering behavior across map components
+Key fields:
+Marker color and icon, cluster grouping label, heatmap visibility flag, minimum zoom level for marker visibility
+
+This design is for an initial platform release while remaining extensible for future enhancements such as advanced correlation and reporting.
 
